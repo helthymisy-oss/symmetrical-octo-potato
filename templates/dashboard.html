@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Hydroponics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="floating-particles"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🌱</div>
+                    <h1>Smart Hydroponics Dashboard</h1>
+                </div>
+                <div class="status-indicator">
+                    <div class="pulse-dot"></div>
+                    <span id="lastUpdate">System Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Section 1: Environmental Monitoring -->
+        <section class="glass-card environmental-section">
+            <div class="section-header">
+                <div class="section-icon">🌡️</div>
+                <h2>Environmental Monitoring</h2>
+                <div class="section-badge">Live</div>
+            </div>
+            <div class="gauge-grid">
+                <div class="gauge-container">
+                    <h3>Ambient Temperature</h3>
+                    <div class="gauge-wrapper">
+                        <canvas id="temperatureGauge" width="180" height="180"></canvas>
+                        <div class="gauge-value" id="tempValue">--°C</div>
+                        <div class="gauge-status" id="tempStatus">Optimal</div>
+                    </div>
+                </div>
+                <div class="gauge-container">
+                    <h3>Relative Humidity</h3>
+                    <div class="gauge-wrapper">
+                        <canvas id="humidityGauge" width="180" height="180"></canvas>
+                        <div class="gauge-value" id="humValue">--%</div>
+                        <div class="gauge-status" id="humStatus">Normal</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Pump Status -->
+        <section class="glass-card pump-status-section">
+            <div class="section-header">
+                <div class="section-icon">💧</div>
+                <h2>Pump Status</h2>
+                <div class="section-badge">Real-time</div>
+            </div>
+            <div class="pump-status-grid">
+                <div class="pump-card" id="pump1Card">
+                    <div class="pump-icon">🔌</div>
+                    <div class="pump-info">
+                        <h3>Pump 1</h3>
+                        <div class="pump-status" id="pump1Status">OFF</div>
+                    </div>
+                </div>
+                <div class="pump-card" id="pump2Card">
+                    <div class="pump-icon">🔌</div>
+                    <div class="pump-info">
+                        <h3>Pump 2</h3>
+                        <div class="pump-status" id="pump2Status">OFF</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Pump Automation & Control -->
+        <section class="glass-card control-section">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <h2>Pump Automation & Control</h2>
+                <div class="section-badge">Settings</div>
+            </div>
+            <div class="control-grid">
+                <div class="control-group">
+                    <h3>Timing Settings (Minutes)</h3>
+                    <div class="input-grid">
+                        <div class="input-field">
+                            <label for="offTime">Interval (Off Time)</label>
+                            <input type="number" id="offTime" value="30" min="1" max="1440">
+                        </div>
+                        <div class="input-field">
+                            <label for="onTime">Duration (Run Time)</label>
+                            <input type="number" id="onTime" value="5" min="1" max="60">
+                        </div>
+                    </div>
+                    <button id="saveSettings" class="btn btn-primary">Save Settings</button>
+                </div>
+                <div class="control-group">
+                    <h3>Manual Override</h3>
+                    <div class="manual-controls">
+                        <div class="pump-manual">
+                            <span>Pump 1:</span>
+                            <div class="btn-group">
+                                <button onclick="setManual('pump1', 'ON')" id="pump1_on" class="btn btn-on">ON</button>
+                                <button onclick="setManual('pump1', 'AUTO')" id="pump1_auto" class="btn btn-auto active">AUTO</button>
+                                <button onclick="setManual('pump1', 'OFF')" id="pump1_off" class="btn btn-off">OFF</button>
+                            </div>
+                        </div>
+                        <div class="pump-manual">
+                            <span>Pump 2:</span>
+                            <div class="btn-group">
+                                <button onclick="setManual('pump2', 'ON')" id="pump2_on" class="btn btn-on">ON</button>
+                                <button onclick="setManual('pump2', 'AUTO')" id="pump2_auto" class="btn btn-auto active">AUTO</button>
+                                <button onclick="setManual('pump2', 'OFF')" id="pump2_off" class="btn btn-off">OFF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Water Level Monitoring -->
+        <section class="glass-card water-section">
+            <div class="section-header">
+                <div class="section-icon">🌊</div>
+                <h2>Water Level Monitoring</h2>
+                <div class="section-badge">Live</div>
+            </div>
+            <div class="dual-tank-grid">
+                <div class="tank-unit">
+                    <h3>Layer 1 (Tầng 1)</h3>
+                    <div class="water-tank-container">
+                        <div class="water-tank">
+                            <div class="water-fill" id="waterFill1"></div>
+                            <div class="water-bubbles">
+                                <div class="bubble"></div>
+                                <div class="bubble"></div>
+                            </div>
+                        </div>
+                        <div class="water-stats">
+                            <span class="stat-value" id="waterPercentage1">--%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tank-unit">
+                    <h3>Layer 2 (Tầng 2)</h3>
+                    <div class="water-tank-container">
+                        <div class="water-tank">
+                            <div class="water-fill" id="waterFill2"></div>
+                            <div class="water-bubbles">
+                                <div class="bubble"></div>
+                                <div class="bubble"></div>
+                            </div>
+                        </div>
+                        <div class="water-stats">
+                            <span class="stat-value" id="waterPercentage2">--%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Temperature Trend Section -->
+        <section class="glass-card temperature-trend-section">
+            <div class="section-header">
+                <div class="section-icon">🌡️</div>
+                <h2>Temperature Trend</h2>
+                <div class="section-badge">Live</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="temperatureTrendChart" width="800" height="320"></canvas>
+            </div>
+        </section>
+
+        <!-- Humidity Trend Section -->
+        <section class="glass-card humidity-trend-section">
+            <div class="section-header">
+                <div class="section-icon">💧</div>
+                <h2>Humidity Trend</h2>
+                <div class="section-badge">Live</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="humidityTrendChart" width="800" height="320"></canvas>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
